@@ -2,14 +2,15 @@
 name=QBano
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
-description=QBano geocodes addresses from an Excel or CSV file. It uses the BAN (Base Adresse Nationale), the French national address database.
-version=2.1.1
+description=QBano geocodes French addresses with the BAN (Base Adresse Nationale) and locates French cadastral parcels from their reference.
+version=2.1.2
 author=AGAM
 email=info@agam.org
 
-about=The address file must be open in QGIS. The address must be contained in a single column (number, street, postal code, city). Once geocoding is done, a "score" column indicates the reliability of the match, 1 being the best score (from 0.5 upwards, the location is reliable). QBano is a fork of the QBan(o) plugin by CREASIG, distributed under the same license (GPL v2 or later).
+about=Address geocoding: the address file (Excel, CSV or any layer) must be open in QGIS and the address contained in a single column (number, street, postal code, city). A "score" column indicates the reliability of the match, 1 being the best score (from 0.5 upwards, the location is reliable). Cadastral parcel geocoding: parcels are located from their identifier (IDU, 14 characters) or from their INSEE code, section and number (prefix optional), using the IGN API Carto cadastre; the output is the parcel polygon or a point inside it, with its cadastral area. Paris, Marseille and Lyon arrondissements are supported. Both tools are available in the plugin dialog and as Processing algorithms (reverse geocoding included). An internet connection is required. QBano is a fork of the QBan(o) plugin by CREASIG, distributed under the same license (GPL v2 or later).
 
-changelog=2.1.1: plugin renamed QBano in menus, dialog and documentation. The Processing provider id changes from "QBano_AGAM" to "QBano": models and scripts calling "QBano_AGAM:geocode", "QBano_AGAM:reversegeocode" or "QBano_AGAM:parcelle" must be updated.
+changelog=2.1.2: plugin description updated to mention cadastral parcel geocoding.
+ 2.1.1: plugin renamed QBano in menus, dialog and documentation. The Processing provider id changes from "QBano_AGAM" to "QBano": models and scripts calling "QBano_AGAM:geocode", "QBano_AGAM:reversegeocode" or "QBano_AGAM:parcelle" must be updated.
  2.1.0: cadastral parcel geocoding: locate parcels from their identifier (IDU) or reference (INSEE code, prefix, section, number) using the IGN API Carto cadastre, in a new "Parcelle" tab and a new Processing algorithm "Géocodage parcellaire". Handles Paris, Marseille and Lyon arrondissements and Marseille district prefixes.
  2.0.3: re-release of 2.0.2 (plugin display name set to QBano).
  2.0.2: plugin display name set to QBano.
