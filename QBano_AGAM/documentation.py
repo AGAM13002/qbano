@@ -109,5 +109,6 @@ outils Processing, utilisables dans le modeleur graphique et par lots :</p>
 <a href="https://github.com/AGAM13002/qbano">github.com/AGAM13002/qbano</a>
 (onglet <i>Issues</i>).<br/>
 Licence : GNU GPL v2 ou ultérieure.<br/>
-QBano est dérivé du plugin QBan(o) de CREASIG.</p>
+QBano a été publié pour la première fois en 2017 sous le nom de l'association
+CREASIG ; son auteur le maintient désormais à l'AGAM.</p>
 """
