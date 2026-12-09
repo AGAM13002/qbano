@@ -118,7 +118,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # ---------------------------------------------------------------- géocodage
     def deboguer(self, texte):
-        QgsMessageLog.logMessage(str(texte), tag='QBano_AGAM', level=Qgis.Info)
+        QgsMessageLog.logMessage(str(texte), tag='QBano', level=Qgis.Info)
 
     @staticmethod
     def _nom_libre(nom, existants):
@@ -133,7 +133,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         layer = self._couche_courante()
         if layer is None:
             QtWidgets.QMessageBox.warning(
-                self, 'QBano_AGAM', 'Aucune couche sélectionnée.')
+                self, 'QBano', 'Aucune couche sélectionnée.')
             return
 
         champadresse = self._champadresse.currentText()
@@ -142,7 +142,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         champville = self._champville.currentText()
         if not champadresse:
             QtWidgets.QMessageBox.warning(
-                self, 'QBano_AGAM', "Choisissez le champ contenant l'adresse.")
+                self, 'QBano', "Choisissez le champ contenant l'adresse.")
             return
 
         # Couche de sortie : champs d'origine + 3 champs BAN
@@ -195,7 +195,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         except ban.ErreurReseau as e:
             self._statut.setText('Géocodage interrompu : erreur de connexion.')
             QtWidgets.QMessageBox.critical(
-                self, 'QBano_AGAM', 'Erreur de connexion internet : {}'.format(e))
+                self, 'QBano', 'Erreur de connexion internet : {}'.format(e))
             return
         finally:
             self._geocoder.setEnabled(True)
@@ -228,7 +228,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         layer = self._couche_courante(self._parc_couches)
         if layer is None:
             QtWidgets.QMessageBox.warning(
-                self, 'QBano_AGAM', 'Aucune couche sélectionnée.')
+                self, 'QBano', 'Aucune couche sélectionnée.')
             return
 
         champs_ref = dict(zip(('idu', 'code_insee', 'prefixe', 'section', 'numero'),
@@ -239,7 +239,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
             del champs_ref['idu']
             if not all(champs_ref[k] for k in ('code_insee', 'section', 'numero')):
                 QtWidgets.QMessageBox.warning(
-                    self, 'QBano_AGAM',
+                    self, 'QBano',
                     "Choisissez le champ IDU, ou bien les champs code INSEE, "
                     "section et numéro.")
                 return
@@ -292,7 +292,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         except ban.ErreurReseau as e:
             self._parc_statut.setText('Localisation interrompue : erreur de connexion.')
             QtWidgets.QMessageBox.critical(
-                self, 'QBano_AGAM', 'Erreur de connexion internet : {}'.format(e))
+                self, 'QBano', 'Erreur de connexion internet : {}'.format(e))
             return
         finally:
             self._localiser.setEnabled(True)
@@ -306,5 +306,5 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
             '{} parcelle(s) localisée(s) sur {}{}. Couche « {} » ajoutée au projet.{}'.format(
                 bilan.get(cadastre.TROUVE, 0), len(nouvelles),
                 ' ({})'.format(details) if details else '', vl.name(),
-                ' Détail des refus dans le journal (onglet QBano_AGAM).'
+                ' Détail des refus dans le journal (onglet QBano).'
                 if bilan.get(cadastre.AMBIGU) or bilan.get(cadastre.INVALIDE) else ''))

@@ -53,7 +53,7 @@ class QBanoProvider(QgsProcessingProvider):
         string should be a unique, short, character only string, eg "qgis" or
         "gdal". This string should not be localised.
         """
-        return 'QBano_AGAM'
+        return 'QBano'
 
     def name(self):
         """
@@ -62,7 +62,7 @@ class QBanoProvider(QgsProcessingProvider):
 
         This string should be short (e.g. "Lastools") and localised.
         """
-        return self.tr('QBano_AGAM')
+        return self.tr('QBano')
 
     def longName(self):
         """

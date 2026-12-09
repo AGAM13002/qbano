@@ -1,10 +1,12 @@
-# QBano_AGAM
+# QBano
 
-QBano_AGAM permet de géolocaliser vos adresses issues d'un fichier excel ou CSV. Il se sert de la base BAN (Base Adresse Nationale).
+QBano permet de géolocaliser vos adresses issues d'un fichier excel ou CSV. Il se sert de la base BAN (Base Adresse Nationale).
 
-QBano_AGAM est un fork du plugin QBan(o) de CREASIG, distribué sous la même licence (GPL v2 ou ultérieure).
+QBano est un fork du plugin QBan(o) de CREASIG, distribué sous la même licence (GPL v2 ou ultérieure).
 
 Nécessite QGIS 3.44 ou supérieur. Le fichier des adresses doit être ouvert dans QGIS. L'adresse doit être contenue dans une seule colonne (numero, rue, code postal, ville). Une fois la géolocalisation effectuée, une colonne "score" permet de connaitre la fiabilité de l'adresse, 1 étant la meilleure note (à partir de 0,5, la localisation est fiable).
+
+V 2.1.1 - Plugin renommé QBano (menus, fenêtre, documentation). L'identifiant du fournisseur Processing devient `QBano` (au lieu de `QBano_AGAM`) : les modèles et scripts qui appellent `QBano_AGAM:geocode`, `QBano_AGAM:reversegeocode` ou `QBano_AGAM:parcelle` doivent être mis à jour.
 
 V 2.1 - Géocodage parcellaire : localisation de parcelles cadastrales à partir de leur IDU ou de leur référence (code INSEE, préfixe, section, numéro) via l'API Carto cadastre de l'IGN, dans un nouvel onglet « Parcelle » et dans l'algorithme Processing « Géocodage parcellaire ». Gestion des arrondissements de Paris, Marseille et Lyon, et des préfixes de quartier marseillais.
 
