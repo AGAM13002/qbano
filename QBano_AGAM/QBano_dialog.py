@@ -22,7 +22,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
-from . import ban
+from . import ban, cadastre
 from .documentation import DOCUMENTATION_HTML
 
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
@@ -55,21 +55,32 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         self._charger.clicked.connect(self.chercherCouches)
         self._listecouches.currentIndexChanged.connect(self.remplirChampAdresse)
         self._geocoder.clicked.connect(self.geocoder)
+        self._parc_charger.clicked.connect(self.chercherCouches)
+        self._parc_couches.currentIndexChanged.connect(self.remplirChampsParcelle)
+        self._localiser.clicked.connect(self.localiserParcelles)
+        self._parc_geometrie.addItems(['Parcelle (polygone)',
+                                       "Point à l'intérieur de la parcelle"])
         self._documentation.setHtml(DOCUMENTATION_HTML)
 
     # ------------------------------------------------------------------ couches
     def chercherCouches(self):
         """Liste les couches vectorielles (avec ou sans géométrie) du projet."""
-        self._listecouches.blockSignals(True)
-        self._listecouches.clear()
-        for layer in QgsProject.instance().mapLayers().values():
-            if isinstance(layer, QgsVectorLayer):
-                self._listecouches.addItem(layer.name(), layer.id())
-        self._listecouches.blockSignals(False)
+        for combo in (self._listecouches, self._parc_couches):
+            precedente = combo.currentData()
+            combo.blockSignals(True)
+            combo.clear()
+            for layer in QgsProject.instance().mapLayers().values():
+                if isinstance(layer, QgsVectorLayer):
+                    combo.addItem(layer.name(), layer.id())
+            index = combo.findData(precedente)
+            if index >= 0:
+                combo.setCurrentIndex(index)
+            combo.blockSignals(False)
         self.remplirChampAdresse()
+        self.remplirChampsParcelle()
 
-    def _couche_courante(self):
-        layer_id = self._listecouches.currentData()
+    def _couche_courante(self, combo=None):
+        layer_id = (combo or self._listecouches).currentData()
         if layer_id is None:
             return None
         return QgsProject.instance().mapLayer(layer_id)
@@ -87,6 +98,22 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
         for field in layer.fields():
             for combo in (self._champadresse, self._champcp,
                           self._champinsee, self._champville):
+                combo.addItem(field.name())
+
+    def _combos_parcelle(self):
+        return (self._parc_idu, self._parc_insee, self._parc_prefixe,
+                self._parc_section, self._parc_numero)
+
+    def remplirChampsParcelle(self, *_):
+        """Remplit les listes de champs de l'onglet Parcelle."""
+        for combo in self._combos_parcelle():
+            combo.clear()
+            combo.addItem('')
+        layer = self._couche_courante(self._parc_couches)
+        if layer is None:
+            return
+        for field in layer.fields():
+            for combo in self._combos_parcelle():
                 combo.addItem(field.name())
 
     # ---------------------------------------------------------------- géocodage
@@ -195,3 +222,89 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
             'score': float(props.get('score', 0)),
             'type': props.get('type', ''),
         }
+
+    # ---------------------------------------------------------------- parcelles
+    def localiserParcelles(self):
+        layer = self._couche_courante(self._parc_couches)
+        if layer is None:
+            QtWidgets.QMessageBox.warning(
+                self, 'QBano_AGAM', 'Aucune couche sélectionnée.')
+            return
+
+        champs_ref = dict(zip(('idu', 'code_insee', 'prefixe', 'section', 'numero'),
+                              (c.currentText() for c in self._combos_parcelle())))
+        if champs_ref['idu']:
+            champs_ref = {'idu': champs_ref['idu']}
+        else:
+            del champs_ref['idu']
+            if not all(champs_ref[k] for k in ('code_insee', 'section', 'numero')):
+                QtWidgets.QMessageBox.warning(
+                    self, 'QBano_AGAM',
+                    "Choisissez le champ IDU, ou bien les champs code INSEE, "
+                    "section et numéro.")
+                return
+            if not champs_ref['prefixe']:
+                del champs_ref['prefixe']
+        en_point = self._parc_geometrie.currentIndex() == 1
+
+        existants = {f.name() for f in layer.fields()}
+        noms = [self._nom_libre(n, existants)
+                for n in ('cad_idu', 'cad_contenance', 'cad_nb', 'cad_statut')]
+        champs = [QgsField(f) for f in layer.fields()]
+        champs.append(QgsField(noms[0], QMetaType.Type.QString))
+        champs.append(QgsField(noms[1], QMetaType.Type.Int))
+        champs.append(QgsField(noms[2], QMetaType.Type.Int))
+        champs.append(QgsField(noms[3], QMetaType.Type.QString))
+
+        vl = QgsVectorLayer(
+            '{}?crs=EPSG:4326'.format('Point' if en_point else 'MultiPolygon'),
+            'parcelles', 'memory')
+        pr = vl.dataProvider()
+        pr.addAttributes(champs)
+        vl.updateFields()
+
+        self._parc_progression.setMinimum(0)
+        self._parc_progression.setMaximum(max(layer.featureCount(), 1))
+        self._parc_progression.setValue(0)
+        self._localiser.setEnabled(False)
+        self._parc_statut.setText('Localisation en cours…')
+
+        nouvelles = []
+        bilan = {}
+        try:
+            for j, src in enumerate(layer.getFeatures(), start=1):
+                self._parc_progression.setValue(j)
+                QtWidgets.QApplication.processEvents()
+
+                res = cadastre.localiser(
+                    **{cle: src[champ] for cle, champ in champs_ref.items()})
+                bilan[res['statut']] = bilan.get(res['statut'], 0) + 1
+                if res['message']:
+                    self.deboguer('Entité {} : {}'.format(src.id(), res['message']))
+
+                fet = QgsFeature(vl.fields())
+                if res['geometrie']:
+                    geom = cadastre.geometrie_qgis(res['geometrie'])
+                    fet.setGeometry(geom.pointOnSurface() if en_point else geom)
+                fet.setAttributes(list(src.attributes()) + [
+                    res['idu'] or None, res['contenance'], res['nb'], res['statut']])
+                nouvelles.append(fet)
+        except ban.ErreurReseau as e:
+            self._parc_statut.setText('Localisation interrompue : erreur de connexion.')
+            QtWidgets.QMessageBox.critical(
+                self, 'QBano_AGAM', 'Erreur de connexion internet : {}'.format(e))
+            return
+        finally:
+            self._localiser.setEnabled(True)
+
+        pr.addFeatures(nouvelles)
+        vl.updateExtents()
+        QgsProject.instance().addMapLayer(vl)
+        details = ', '.join('{} {}'.format(n, s) for s, n in sorted(bilan.items())
+                            if s != cadastre.TROUVE)
+        self._parc_statut.setText(
+            '{} parcelle(s) localisée(s) sur {}{}. Couche « {} » ajoutée au projet.{}'.format(
+                bilan.get(cadastre.TROUVE, 0), len(nouvelles),
+                ' ({})'.format(details) if details else '', vl.name(),
+                ' Détail des refus dans le journal (onglet QBano_AGAM).'
+                if bilan.get(cadastre.AMBIGU) or bilan.get(cadastre.INVALIDE) else ''))

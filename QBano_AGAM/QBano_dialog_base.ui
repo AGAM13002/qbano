@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>700</width>
-    <height>560</height>
+    <height>640</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -185,6 +185,213 @@
        </item>
        <item>
         <widget class="QLabel" name="_statut">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="onglet_parcelle">
+      <attribute name="title">
+       <string>Parcelle</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="layout_parcelle">
+       <item>
+        <widget class="QLabel" name="_parc_intro">
+         <property name="text">
+          <string>Localise des parcelles cadastrales à partir de leur référence (API Carto cadastre de l'IGN). Renseignez soit l'identifiant parcellaire (IDU), soit le code INSEE, la section et le numéro.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupe_parc_couche">
+         <property name="title">
+          <string>1. Couche source</string>
+         </property>
+         <layout class="QFormLayout" name="form_parc_couche">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_parc_couche">
+            <property name="text">
+             <string>Couche à localiser</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="_parc_couches">
+            <property name="toolTip">
+             <string>Couche vectorielle, ou table sans géométrie (CSV, Excel), ouverte dans QGIS</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QPushButton" name="_parc_charger">
+            <property name="toolTip">
+             <string>Met à jour la liste si vous avez ajouté ou supprimé des couches</string>
+            </property>
+            <property name="text">
+             <string>Recharger les couches du projet</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupe_parc_idu">
+         <property name="title">
+          <string>2a. Identifiant parcellaire</string>
+         </property>
+         <layout class="QFormLayout" name="form_parc_idu">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_parc_idu">
+            <property name="text">
+             <string>IDU (14 caractères)</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="_parc_idu">
+            <property name="toolTip">
+             <string>Ex. 132108550A0012 (département, commune, préfixe, section, numéro). Si ce champ est choisi, les champs 2b sont ignorés.</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupe_parc_reference">
+         <property name="title">
+          <string>2b. Ou référence décomposée</string>
+         </property>
+         <layout class="QFormLayout" name="form_parc_reference">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_parc_insee">
+            <property name="text">
+             <string>Code INSEE</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="_parc_insee">
+            <property name="toolTip">
+             <string>Paris, Marseille, Lyon : code INSEE d'arrondissement (ex. 13210)</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="label_parc_prefixe">
+            <property name="text">
+             <string>Préfixe (facultatif)</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QComboBox" name="_parc_prefixe">
+            <property name="toolTip">
+             <string>Numéro de quartier à Marseille (ex. 855), 000 ou vide ailleurs. Indispensable à Marseille pour éviter les ambiguïtés.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="label_parc_section">
+            <property name="text">
+             <string>Section</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="_parc_section">
+            <property name="toolTip">
+             <string>Ex. A, 0A ou AB</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QLabel" name="label_parc_numero">
+            <property name="text">
+             <string>Numéro</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QComboBox" name="_parc_numero">
+            <property name="toolTip">
+             <string>Ex. 12 ou 0012</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupe_parc_sortie">
+         <property name="title">
+          <string>3. Sortie</string>
+         </property>
+         <layout class="QFormLayout" name="form_parc_sortie">
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_parc_geometrie">
+            <property name="text">
+             <string>Géométrie</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="_parc_geometrie">
+            <property name="toolTip">
+             <string>Contour de la parcelle, ou point situé à coup sûr à l&apos;intérieur de la parcelle</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="espace_parc">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="_localiser">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>34</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Lance la localisation et ajoute une couche temporaire au projet</string>
+         </property>
+         <property name="text">
+          <string>Localiser les parcelles</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="_parc_progression">
+         <property name="value">
+          <number>0</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="_parc_statut">
          <property name="text">
           <string/>
          </property>

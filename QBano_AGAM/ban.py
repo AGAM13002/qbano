@@ -28,6 +28,10 @@ class ErreurReseau(Exception):
     """L'API n'est pas joignable ou a renvoyé une erreur."""
 
 
+class ErreurRequete(ErreurReseau):
+    """L'API a refusé la requête (erreur HTTP 4xx autre que 429)."""
+
+
 def get_json(url, params=None):
     """GET + décodage JSON. Lève ErreurReseau en cas d'échec réseau/HTTP."""
     if params:
@@ -49,6 +53,8 @@ def get_json(url, params=None):
         if statut == 429 and tentative < MAX_TENTATIVES - 1:
             time.sleep(1.0 + tentative)  # quota dépassé : on patiente et on réessaie
             continue
+        if statut and 400 <= statut < 500 and statut != 429:
+            raise ErreurRequete(derniere or 'requête refusée ({})'.format(statut))
         break
     raise ErreurReseau(derniere or 'erreur inconnue')
 

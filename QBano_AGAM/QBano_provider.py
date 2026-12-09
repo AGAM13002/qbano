@@ -24,13 +24,14 @@
 from qgis.core import QgsProcessingProvider
 from .algs.reversegeocode import ReverseGeocode
 from .algs.geocode import Geocode
+from .algs.parcelle import Parcelle
 
 class QBanoProvider(QgsProcessingProvider):
     def __init__(self):
         QgsProcessingProvider.__init__(self)
 
         # Load algorithms
-        self.alglist = [ReverseGeocode(),Geocode()]
+        self.alglist = [ReverseGeocode(), Geocode(), Parcelle()]
 
     def unload(self):
         """

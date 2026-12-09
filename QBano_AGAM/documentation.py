@@ -54,8 +54,33 @@ vérifiez l'adresse trouvée avant de l'utiliser.</p>
   <li>Les accents et la ponctuation de l'adresse sont nettoyés avant l'envoi.</li>
 </ul>
 
+<h3>Localiser des parcelles cadastrales (onglet Parcelle)</h3>
+<p>L'onglet <b>Parcelle</b> localise des parcelles à partir de leur référence
+cadastrale, grâce à l'API Carto cadastre de l'IGN (Parcellaire Express).
+Désignez la parcelle :</p>
+<ul>
+  <li><b>soit</b> par son identifiant parcellaire (<b>IDU</b>, 14 caractères :
+      département, commune, préfixe, section, numéro, par exemple
+      <code>132108550A0012</code>) ;</li>
+  <li><b>soit</b> par le <b>code INSEE</b>, la <b>section</b> et le
+      <b>numéro</b>, avec un <b>préfixe</b> facultatif. Section et numéro
+      peuvent être saisis sans zéros (<code>A</code>, <code>12</code>).</li>
+</ul>
+<p>Paris, Marseille et Lyon : utilisez le code INSEE d'arrondissement (par
+exemple <code>13210</code>). À Marseille, le préfixe (numéro de quartier, par
+exemple <code>855</code>) est presque toujours nécessaire : sans lui, une même
+section et un même numéro désignent plusieurs parcelles.</p>
+<p>La couche obtenue (polygones ou points situés à l'intérieur des parcelles,
+en WGS84) ajoute les colonnes <code>cad_idu</code>, <code>cad_contenance</code>
+(surface cadastrale en m²), <code>cad_nb</code> (nombre de parcelles
+correspondant à la référence) et <code>cad_statut</code> : <code>trouve</code>,
+<code>ambigu</code> (plusieurs parcelles, aucune géométrie), <code>introuvable</code>,
+<code>invalide</code> (référence mal formée) ou <code>vide</code>. Le détail des
+références ambiguës ou invalides est écrit dans le journal des messages
+(onglet QBano_AGAM).</p>
+
 <h3>Algorithmes de la boîte à outils Processing</h3>
-<p>QBano_AGAM ajoute deux algorithmes dans le groupe <b>Géocodage</b> de la boîte à
+<p>QBano_AGAM ajoute trois algorithmes dans le groupe <b>Géocodage</b> de la boîte à
 outils Processing, utilisables dans le modeleur graphique et par lots :</p>
 <ul>
   <li><b>Géocodage</b> : l'adresse est fournie par une expression (une colonne
@@ -64,6 +89,9 @@ outils Processing, utilisables dans le modeleur graphique et par lots :</p>
       <code>ban_score</code> et <code>ban_type</code>. La sortie est en
       Lambert-93 (EPSG:2154).</li>
   <li><b>Géocodage inverse</b> : retrouve l'adresse la plus proche d'un point.</li>
+  <li><b>Géocodage parcellaire</b> : même fonctionnement que l'onglet Parcelle,
+      avec des expressions pour l'IDU ou la référence décomposée. Sortie en
+      Lambert-93 (EPSG:2154).</li>
 </ul>
 
 <h3>Bon à savoir</h3>
