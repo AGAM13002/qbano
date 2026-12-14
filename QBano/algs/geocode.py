@@ -12,13 +12,13 @@ __copyright__ = '(C) 2018 by JB Desbas - Quartier libre'
 from time import sleep
 
 from qgis.PyQt.QtCore import QCoreApplication, QMetaType
-from qgis.core import (QgsCoordinateReferenceSystem, QgsExpression,
+from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsExpression,
                        QgsFeatureSink, QgsField, QgsGeometry, QgsPointXY,
-                       QgsProcessing, QgsProcessingAlgorithm,
+                       QgsProcessingAlgorithm,
                        QgsProcessingException,
                        QgsProcessingParameterExpression,
                        QgsProcessingParameterFeatureSink,
-                       QgsProcessingParameterFeatureSource, QgsWkbTypes)
+                       QgsProcessingParameterFeatureSource)
 
 from .. import ban
 
@@ -68,7 +68,7 @@ class Geocode(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            self.INPUT, self.tr('Couche en entrée'), [QgsProcessing.TypeVector]))
+            self.INPUT, self.tr('Couche en entrée'), [Qgis.ProcessingSourceType.Vector]))
         self.addParameter(QgsProcessingParameterExpression(
             self.ADRESSE, self.tr('Adresse'), defaultValue='NULL',
             parentLayerParameterName=self.INPUT, optional=False))
@@ -76,7 +76,7 @@ class Geocode(QgsProcessingAlgorithm):
             self.INSEE_COM, self.tr('Code INSEE'), defaultValue='NULL',
             parentLayerParameterName=self.INPUT, optional=True))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            self.OUTPUT, self.tr('Géocodage'), QgsProcessing.TypeVectorPoint))
+            self.OUTPUT, self.tr('Géocodage'), Qgis.ProcessingSourceType.VectorPoint))
 
     def processAlgorithm(self, parameters, context, feedback):
         source = self.parameterAsSource(parameters, self.INPUT, context)
@@ -95,7 +95,7 @@ class Geocode(QgsProcessingAlgorithm):
 
         (sink, dest_id) = self.parameterAsSink(
             parameters, self.OUTPUT, context, fields,
-            QgsWkbTypes.Point, QgsCoordinateReferenceSystem('EPSG:2154'))
+            Qgis.WkbType.Point, QgsCoordinateReferenceSystem('EPSG:2154'))
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, self.OUTPUT))
 
@@ -135,7 +135,7 @@ class Geocode(QgsProcessingAlgorithm):
                         QgsPointXY(props.get('x'), props.get('y'))))
                 sleep(PAUSE)
 
-            sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
             feedback.setProgress(int(current * total))
 
         return {self.OUTPUT: dest_id}

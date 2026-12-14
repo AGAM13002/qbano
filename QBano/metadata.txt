@@ -3,13 +3,14 @@ name=QBan(o)
 qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 description=QBan(o) geocodes French addresses with the BAN (Base Adresse Nationale) and locates French cadastral parcels from their reference.
-version=2.2.1
+version=2.2.2
 author=AGAM
 email=info@agam.org
 
 about=Address geocoding: the address file (Excel, CSV or any layer) must be open in QGIS and the address contained in a single column (number, street, postal code, city). A "score" column indicates the reliability of the match, 1 being the best score (from 0.5 upwards, the location is reliable). Cadastral parcel geocoding: parcels are located from their identifier (IDU, 14 characters) or from their INSEE code, section and number (prefix optional), using the IGN API Carto cadastre; the output is the parcel polygon or a point inside it, with its cadastral area. Paris, Marseille and Lyon arrondissements are supported. Both tools are available in the plugin dialog and as Processing algorithms (reverse geocoding included). An internet connection is required. QBan(o) was first published in 2015 under the name of the CREASIG association; it is now developed and maintained by AGAM (https://github.com/AGAM13002/qbano). License: GPL v2 or later.
 
-changelog=2.2.1: the plugin is displayed as QBan(o), as on its plugin page, in the plugin manager, the menu, the toolbar, the dialog, the message log tab, the Processing toolbox and the built-in documentation. Technical identifiers are unchanged (plugin folder and Processing provider id "QBano").
+changelog=2.2.2: Qt6 / QGIS 4 compatibility: enum values written with their scoped names (Qgis.ProcessingSourceType, Qgis.WkbType, Qgis.MessageLevel, QgsFeatureSink.Flag, QNetworkRequest and QgsBlockingNetworkRequest enums), as reported by the plugin repository Qt6 check. No change in behaviour.
+ 2.2.1: the plugin is displayed as QBan(o), as on its plugin page, in the plugin manager, the menu, the toolbar, the dialog, the message log tab, the Processing toolbox and the built-in documentation. Technical identifiers are unchanged (plugin folder and Processing provider id "QBano").
  2.2.0: QBano 2.x is now published on the original QBano plugin page (previous version here: 1.8). The plugin is developed and maintained by AGAM; source code, issues and suggestions move to https://github.com/AGAM13002/qbano. This version requires QGIS 3.44 or later and is compatible with QGIS 4. It brings everything listed below since 2.0 (new Géoplateforme geocoding API, Processing algorithms, cadastral parcel geocoding). If the "QBano_AGAM" plugin is installed, uninstall it to avoid having the plugin twice.
  2.1.2: plugin description updated to mention cadastral parcel geocoding; plugin history clarified (QBano is not a fork: same author, first published under the CREASIG association name).
  2.1.1: plugin renamed QBano in menus, dialog and documentation. The Processing provider id changes from "QBano_AGAM" to "QBano": models and scripts calling "QBano_AGAM:geocode", "QBano_AGAM:reversegeocode" or "QBano_AGAM:parcelle" must be updated.

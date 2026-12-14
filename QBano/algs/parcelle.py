@@ -6,14 +6,14 @@ parcelle (polygone) ou point dans la parcelle, via l'API Carto cadastre (IGN).
 from time import sleep
 
 from qgis.PyQt.QtCore import QCoreApplication, QMetaType
-from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform,
+from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
                        QgsExpression, QgsFeatureSink, QgsField, QgsGeometry,
-                       QgsProcessing, QgsProcessingAlgorithm,
+                       QgsProcessingAlgorithm,
                        QgsProcessingException,
                        QgsProcessingParameterEnum,
                        QgsProcessingParameterExpression,
                        QgsProcessingParameterFeatureSink,
-                       QgsProcessingParameterFeatureSource, QgsWkbTypes)
+                       QgsProcessingParameterFeatureSource)
 
 from .. import ban, cadastre
 
@@ -68,7 +68,7 @@ class Parcelle(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            self.INPUT, self.tr('Couche en entrée'), [QgsProcessing.TypeVector]))
+            self.INPUT, self.tr('Couche en entrée'), [Qgis.ProcessingSourceType.Vector]))
         for nom, libelle in ((self.IDU, 'Identifiant parcellaire (IDU)'),
                              (self.INSEE_COM, 'Code INSEE'),
                              (self.PREFIXE, 'Préfixe (facultatif)'),
@@ -83,7 +83,7 @@ class Parcelle(QgsProcessingAlgorithm):
                      self.tr('Point à l\'intérieur de la parcelle')],
             defaultValue=0))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            self.OUTPUT, self.tr('Parcelles'), QgsProcessing.TypeVectorAnyGeometry))
+            self.OUTPUT, self.tr('Parcelles'), Qgis.ProcessingSourceType.VectorAnyGeometry))
 
     def processAlgorithm(self, parameters, context, feedback):
         source = self.parameterAsSource(parameters, self.INPUT, context)
@@ -114,7 +114,7 @@ class Parcelle(QgsProcessingAlgorithm):
         l93 = QgsCoordinateReferenceSystem('EPSG:2154')
         (sink, dest_id) = self.parameterAsSink(
             parameters, self.OUTPUT, context, fields,
-            QgsWkbTypes.Point if en_point else QgsWkbTypes.MultiPolygon, l93)
+            Qgis.WkbType.Point if en_point else Qgis.WkbType.MultiPolygon, l93)
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, self.OUTPUT))
         transform = QgsCoordinateTransform(QgsCoordinateReferenceSystem('EPSG:4326'),
@@ -163,7 +163,7 @@ class Parcelle(QgsProcessingAlgorithm):
                 if en_point:
                     geom = geom.pointOnSurface()
             feature.setGeometry(geom)
-            sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
 
             if res['statut'] not in (cadastre.VIDE, cadastre.INVALIDE):
                 sleep(PAUSE)

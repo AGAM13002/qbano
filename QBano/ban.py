@@ -39,17 +39,17 @@ def get_json(url, params=None):
     derniere = None
     for tentative in range(MAX_TENTATIVES):
         requete = QNetworkRequest(QUrl(url))
-        requete.setHeader(QNetworkRequest.UserAgentHeader, USER_AGENT)
+        requete.setHeader(QNetworkRequest.KnownHeaders.UserAgentHeader, USER_AGENT)
         requete.setTransferTimeout(TIMEOUT_MS)
         bloquante = QgsBlockingNetworkRequest()
         code = bloquante.get(requete, forceRefresh=True)
-        if code == QgsBlockingNetworkRequest.NoError:
+        if code == QgsBlockingNetworkRequest.ErrorCode.NoError:
             try:
                 return json.loads(bytes(bloquante.reply().content()).decode('utf-8'))
             except ValueError as e:
                 raise ErreurReseau('réponse illisible : {}'.format(e))
         derniere = bloquante.errorMessage()
-        statut = bloquante.reply().attribute(QNetworkRequest.HttpStatusCodeAttribute)
+        statut = bloquante.reply().attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute)
         if statut == 429 and tentative < MAX_TENTATIVES - 1:
             time.sleep(1.0 + tentative)  # quota dépassé : on patiente et on réessaie
             continue

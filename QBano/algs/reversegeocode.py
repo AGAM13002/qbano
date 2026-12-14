@@ -7,8 +7,8 @@ __copyright__ = '(C) 2018 by JB Desbas - Quartier libre'
 from time import sleep
 
 from qgis.PyQt.QtCore import QCoreApplication, QMetaType
-from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform,
-                       QgsFeatureSink, QgsField, QgsProcessing,
+from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsCoordinateTransform,
+                       QgsFeatureSink, QgsField,
                        QgsProcessingAlgorithm, QgsProcessingException,
                        QgsProcessingParameterFeatureSink,
                        QgsProcessingParameterFeatureSource)
@@ -47,9 +47,9 @@ class ReverseGeocode(QgsProcessingAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFeatureSource(
-            self.INPUT, self.tr('Couche en entrée'), [QgsProcessing.TypeVectorPoint]))
+            self.INPUT, self.tr('Couche en entrée'), [Qgis.ProcessingSourceType.VectorPoint]))
         self.addParameter(QgsProcessingParameterFeatureSink(
-            self.OUTPUT, self.tr('Géocodage inverse'), QgsProcessing.TypeVectorPoint))
+            self.OUTPUT, self.tr('Géocodage inverse'), Qgis.ProcessingSourceType.VectorPoint))
 
     def processAlgorithm(self, parameters, context, feedback):
         source = self.parameterAsSource(parameters, self.INPUT, context)
@@ -97,7 +97,7 @@ class ReverseGeocode(QgsProcessingAlgorithm):
 
             feature.setFields(fields)
             feature.setAttributes(attr)
-            sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
             feedback.setProgress(int(current * total))
 
         return {self.OUTPUT: dest_id}

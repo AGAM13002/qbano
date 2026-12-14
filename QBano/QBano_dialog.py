@@ -118,7 +118,7 @@ class QBanoDialog(QtWidgets.QDialog, FORM_CLASS):
 
     # ---------------------------------------------------------------- géocodage
     def deboguer(self, texte):
-        QgsMessageLog.logMessage(str(texte), tag='QBan(o)', level=Qgis.Info)
+        QgsMessageLog.logMessage(str(texte), tag='QBan(o)', level=Qgis.MessageLevel.Info)
 
     @staticmethod
     def _nom_libre(nom, existants):
