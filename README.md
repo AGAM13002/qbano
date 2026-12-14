@@ -6,6 +6,8 @@ QBan(o) a été publié pour la première fois en 2015 sous le nom de l'associat
 
 Nécessite QGIS 3.44 ou supérieur. Le fichier des adresses doit être ouvert dans QGIS. L'adresse doit être contenue dans une seule colonne (numero, rue, code postal, ville). Une fois la géolocalisation effectuée, une colonne "score" permet de connaitre la fiabilité de l'adresse, 1 étant la meilleure note (à partir de 0,5, la localisation est fiable).
 
+V 2.2.3 - Corrections. Les algorithmes Processing sont recréés à chaque rechargement par QGIS (évite une erreur ou un plantage). Géocodage Processing : une adresse non trouvée ne garde plus la géométrie de la couche d'entrée. Géocodage inverse : les couches multipoints sont acceptées et les valeurs sont écrites par nom de champ (plus de colonnes décalées si la couche d'entrée a déjà ces champs). Géocodage parcellaire : une réponse vide de l'API ne provoque plus d'erreur. Fenêtre : les ligatures œ et æ deviennent oe et ae au lieu d'être supprimées (« Cœur » était envoyé « Cur »).
+
 V 2.2.2 - Compatibilité Qt6 / QGIS 4 : valeurs d'énumération écrites avec leur nom complet (Qgis.ProcessingSourceType, Qgis.WkbType, Qgis.MessageLevel, QgsFeatureSink.Flag, énumérations de QNetworkRequest et QgsBlockingNetworkRequest), comme demandé par le contrôle Qt6 du dépôt des extensions. Aucun changement de fonctionnement.
 
 V 2.2.1 - Le plugin s'affiche sous le nom QBan(o), comme sur sa page du dépôt des extensions QGIS : gestionnaire d'extensions, menu, barre d'outils, fenêtre, onglet du journal des messages, boîte à outils Processing et documentation intégrée. Les identifiants techniques ne changent pas (dossier du plugin et identifiant du fournisseur Processing `QBano`).

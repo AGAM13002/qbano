@@ -118,6 +118,8 @@ class Geocode(QgsProcessingAlgorithm):
             attr += [None] * (fields.count() - len(attr))
             feature.setFields(fields)
             feature.setAttributes(attr)
+            # Géométrie source (autre type, autre SCR) : jamais recopiée telle quelle
+            feature.setGeometry(QgsGeometry())
 
             if adresse:
                 try:

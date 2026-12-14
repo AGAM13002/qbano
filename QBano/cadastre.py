@@ -115,7 +115,8 @@ def localiser(**reference):
         resultat.update(statut=INVALIDE, message=str(e))
         return resultat
 
-    features = (data or {}).get('features') or []
+    data = data or {}
+    features = data.get('features') or []
     nb = data.get('numberMatched') or len(features)
     resultat['nb'] = nb
     if not features:

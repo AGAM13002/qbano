@@ -16,6 +16,7 @@ from qgis.core import (Qgis, QgsCoordinateReferenceSystem, QgsCoordinateTransfor
 from .. import ban
 
 PAUSE = 0.05  # secondes entre deux requêtes (quota de l'API)
+CHAMPS = ('com_insee', 'com_name', 'street', 'housenumber')
 
 
 class ReverseGeocode(QgsProcessingAlgorithm):
@@ -58,10 +59,10 @@ class ReverseGeocode(QgsProcessingAlgorithm):
 
         fields = source.fields()
         n_source = fields.count()
-        fields.append(QgsField('com_insee', QMetaType.Type.QString, len=6))
-        fields.append(QgsField('com_name', QMetaType.Type.QString, len=100))
-        fields.append(QgsField('street', QMetaType.Type.QString, len=100))
-        fields.append(QgsField('housenumber', QMetaType.Type.QString, len=10))
+        for nom, longueur in zip(CHAMPS, (6, 100, 100, 10)):
+            if not fields.append(QgsField(nom, QMetaType.Type.QString, len=longueur)):
+                feedback.reportError(
+                    "Le champ {} existe déjà, son contenu sera remplacé".format(nom))
 
         (sink, dest_id) = self.parameterAsSink(
             parameters, self.OUTPUT, context, fields,
@@ -78,10 +79,18 @@ class ReverseGeocode(QgsProcessingAlgorithm):
                 break
 
             attr = feature.attributes()[:n_source]
-            attr += [None] * (fields.count() - n_source)
+            attr += [None] * (fields.count() - len(attr))
+            valeurs = (None, None, None, None)
             geom = feature.geometry()
+            point = None
             if not geom.isNull() and not geom.isEmpty():
-                point = transform.transform(geom.asPoint())
+                if geom.isMultipart():  # multipoint : on prend le premier point
+                    points = geom.asMultiPoint()
+                    point = points[0] if points else None
+                else:
+                    point = geom.asPoint()
+            if point is not None:
+                point = transform.transform(point)
                 try:
                     reponse = ban.reverse(point.x(), point.y())
                     commune = None if reponse else ban.commune(point.x(), point.y())
@@ -89,14 +98,16 @@ class ReverseGeocode(QgsProcessingAlgorithm):
                     raise QgsProcessingException('Erreur de connexion à la BAN : {}'.format(e))
                 if reponse:
                     props = reponse['properties']
-                    attr[n_source:] = [props.get('citycode', ''), props.get('city', ''),
-                                       props.get('street', ''), props.get('housenumber', '')]
+                    valeurs = (props.get('citycode', ''), props.get('city', ''),
+                               props.get('street', ''), props.get('housenumber', ''))
                 elif commune:  # pas d'adresse : on se replie sur la commune
-                    attr[n_source:] = [commune.get('code', ''), commune.get('nom', ''), '', '']
+                    valeurs = (commune.get('code', ''), commune.get('nom', ''), '', '')
                 sleep(PAUSE)
 
             feature.setFields(fields)
             feature.setAttributes(attr)
+            for nom, valeur in zip(CHAMPS, valeurs):  # par nom : colonnes jamais décalées
+                feature.setAttribute(nom, valeur)
             sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
             feedback.setProgress(int(current * total))
 

@@ -30,9 +30,6 @@ class QBanoProvider(QgsProcessingProvider):
     def __init__(self):
         QgsProcessingProvider.__init__(self)
 
-        # Load algorithms
-        self.alglist = [ReverseGeocode(), Geocode(), Parcelle()]
-
     def unload(self):
         """
         Unloads the provider. Any tear-down steps required by the provider
@@ -44,8 +41,10 @@ class QBanoProvider(QgsProcessingProvider):
         """
         Loads all algorithms belonging to this provider.
         """
-        for alg in self.alglist:
-            self.addAlgorithm( alg )
+        # De nouvelles instances à chaque appel : QGIS supprime les anciennes
+        # quand il recharge les algorithmes du fournisseur.
+        for alg in (ReverseGeocode(), Geocode(), Parcelle()):
+            self.addAlgorithm(alg)
 
     def id(self):
         """

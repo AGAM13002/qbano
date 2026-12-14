@@ -44,7 +44,11 @@ def _texte(valeur):
     return ' '.join(texte.split())
 
 
+LIGATURES = str.maketrans({'œ': 'oe', 'Œ': 'OE', 'æ': 'ae', 'Æ': 'AE'})
+
+
 def _sans_accents(texte):
+    texte = texte.translate(LIGATURES)  # sinon « Cœur » deviendrait « Cur »
     return unicodedata.normalize('NFD', texte).encode('ascii', 'ignore').decode('ascii')
 
 
