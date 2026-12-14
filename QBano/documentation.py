@@ -6,8 +6,8 @@ Licence : GNU GPL v2 ou ultérieure.
 """
 
 DOCUMENTATION_HTML = """
-<h2>QBano - géocodage avec la Base Adresse Nationale</h2>
-<p>QBano transforme des adresses (fichier CSV, Excel ou table de couche) en points
+<h2>QBan(o) - géocodage avec la Base Adresse Nationale</h2>
+<p>QBan(o) transforme des adresses (fichier CSV, Excel ou table de couche) en points
 sur la carte, grâce au service de géocodage de la Géoplateforme (BAN).
 Une connexion internet est nécessaire.</p>
 
@@ -77,10 +77,10 @@ correspondant à la référence) et <code>cad_statut</code> : <code>trouve</code
 <code>ambigu</code> (plusieurs parcelles, aucune géométrie), <code>introuvable</code>,
 <code>invalide</code> (référence mal formée) ou <code>vide</code>. Le détail des
 références ambiguës ou invalides est écrit dans le journal des messages
-(onglet QBano).</p>
+(onglet QBan(o)).</p>
 
 <h3>Algorithmes de la boîte à outils Processing</h3>
-<p>QBano ajoute trois algorithmes dans le groupe <b>Géocodage</b> de la boîte à
+<p>QBan(o) ajoute trois algorithmes dans le groupe <b>Géocodage</b> de la boîte à
 outils Processing, utilisables dans le modeleur graphique et par lots :</p>
 <ul>
   <li><b>Géocodage</b> : l'adresse est fournie par une expression (une colonne
@@ -98,7 +98,7 @@ outils Processing, utilisables dans le modeleur graphique et par lots :</p>
 <ul>
   <li>Les requêtes passent par le réseau de QGIS : le proxy configuré dans QGIS
       est respecté.</li>
-  <li>En cas de dépassement de quota du service, QBano patiente et réessaie
+  <li>En cas de dépassement de quota du service, QBan(o) patiente et réessaie
       jusqu'à trois fois.</li>
   <li>Le résultat dépend de la qualité de vos adresses : vérifiez toujours les
       scores faibles.</li>
@@ -109,6 +109,6 @@ outils Processing, utilisables dans le modeleur graphique et par lots :</p>
 <a href="https://github.com/AGAM13002/qbano">github.com/AGAM13002/qbano</a>
 (onglet <i>Issues</i>).<br/>
 Licence : GNU GPL v2 ou ultérieure.<br/>
-QBano a été publié pour la première fois en 2015 sous le nom de l'association
+QBan(o) a été publié pour la première fois en 2015 sous le nom de l'association
 CREASIG ; il est désormais développé et maintenu par l'AGAM.</p>
 """

@@ -62,7 +62,7 @@ class QBanoProvider(QgsProcessingProvider):
 
         This string should be short (e.g. "Lastools") and localised.
         """
-        return self.tr('QBano')
+        return self.tr('QBan(o)')
 
     def longName(self):
         """
